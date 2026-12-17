@@ -57,6 +57,14 @@ details.card ol{margin:10px 0 0;padding-left:20px;font-size:15px}
 .meta .tgt{background:var(--ink);color:var(--bg)}
 .cue{margin:0;color:var(--mute);font-size:15px}
 .last{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.exh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.exh h3{margin-bottom:6px}
+.howbtn{flex:none;width:40px;height:40px;margin:-6px -6px 0 0;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mute);display:grid;place-items:center}
+.ex.open .howbtn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.howbox{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.howbox img{display:block;width:100%;border-radius:12px;margin:0 0 8px;background:#0d0f12}
+.howbox ol{margin:6px 0 0;padding-left:20px;font-size:15px}
+.howbox li{margin:4px 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .set{min-width:48px;height:48px;border-radius:24px;border:2px solid var(--c);background:transparent;font-weight:700;padding:0 10px;font-size:14px}
 .set.on{background:var(--c);color:#fff}
@@ -207,13 +215,15 @@ const PLAN=[
   {id:'board',n:'Board (optional)',d:'10–15 attempts, ≤30 min',k:'x',r:150,p:'8–9',c:'Lowest-load angle first. Only if the lifts felt good.'},
   {id:'proj',n:'Projecting',d:'Fresh attempts only',k:'x',r:180,p:'9–10',c:'Film failed moves: short of the hold = power; hand comes off = contact strength.'},
   {id:'cool1',n:'Cool-down',d:'5–10 min easy',k:'x',p:'3',c:'Easy climbing or traversing. No full ARC today.',nw:1}]},
- {k:'tue',n:'Tuesday',c:'#2e86c1',t:'Push, core, upper body',s:'About 90 minutes. Bench first, then supersets.',ex:[
+ {k:'tue',n:'Tuesday',c:'#2e86c1',t:'Push, core, upper body',s:'About 90 minutes. Planche skill fresh, then bench, then each push paired with a pull or core.',ex:[
+  {id:'tuckp',n:'Tuck planche hold',d:'Per v6 · baseline ~5 s',k:'s',sets:3,r:120,p:'8–9',c:'Skill first, while fresh. Round the upper back, push the floor away.',nw:1},
   {id:'bench',n:'Bench press',d:'Per v6',k:'kr',sets:4,r:150,p:'8',c:'Baseline 72.5 kg × 5. Goal 100 kg.'},
-  {id:'dips',n:'A1 Ring dips',d:'Per v6',k:'kr',sets:3,r:0,p:'8',c:'Rings turned out at the top. Superset with A2.'},
-  {id:'iys',n:'A2 Ring IYs',d:'Per v6',k:'kr',sets:3,r:90,p:'7',c:'Slow, scapula-led.'},
-  {id:'pike',n:'B1 Pike push-ups',d:'Per v6',k:'kr',sets:3,r:0,p:'8',c:'Hips high, head through. Superset with B2.'},
-  {id:'ppp',n:'B2 Pseudo planche push-ups',d:'Per v6',k:'kr',sets:3,r:90,p:'8',c:'Lean forward, protract hard.'},
-  {id:'tuckp',n:'Tuck planche hold',d:'Per v6 · baseline ~5 s',k:'s',sets:3,r:120,p:'8–9',c:'Round the upper back, push the floor away.'}]},
+  {id:'dips',n:'A1 Ring dips',d:'Per v6',k:'kr',sets:3,r:0,p:'8',c:'Rings turned out at the top. Straight into A2.'},
+  {id:'iys',n:'A2 Ring IYs',d:'Per v6',k:'kr',sets:3,r:90,p:'7',c:'Slow, scapula-led. Pull pairs with the dips.'},
+  {id:'pike',n:'B1 Pike push-ups',d:'Per v6',k:'kr',sets:3,r:0,p:'8',c:'Hips high, head through. Straight into B2.'},
+  {id:'hollow',n:'B2 Hollow body hold',d:'3 × 20–40 s',k:'s',sets:3,r:90,p:'7–8',c:'Lower back pressed into the floor. Core pairs with the pikes.',nw:1},
+  {id:'ppp',n:'C1 Pseudo planche push-ups',d:'Per v6',k:'kr',sets:3,r:0,p:'8',c:'Lean forward, protract hard. Straight into C2.'},
+  {id:'lsit',n:'C2 L-sit hold',d:'3 × 10–20 s',k:'s',sets:3,r:90,p:'8',c:'On parallettes. Shoulders down, legs locked. Tuck if needed.',nw:1}]},
  {k:'wed',n:'Wednesday',c:'#8e44ad',t:'Light fingers + legs',s:'Morning at home: low-load fingers and wrists. Later: knee-safe legs and lower back.',ex:[
   {id:'lowfh',n:'Low-load: full hand',d:'6 × 10 s on / 20 s off, per arm',k:'ks',u:1,sets:1,r:0,p:'3–4',c:'About 40% of your max. Only a small strain in the forearm.',t:'low',h:[10,20,6],nw:1},
   {id:'low3',n:'Low-load: front 3 open',d:'6 × 10 s on / 20 s off, per arm',k:'ks',u:1,sets:1,r:0,p:'3–4',c:'Same load cue.',t:'low',h:[10,20,6],nw:1},
@@ -247,6 +257,50 @@ const PLAN=[
  {k:'sun',n:'Sunday',c:'#7f8c8d',t:'Rest',s:'Full rest. Recovery is part of the plan.',ex:[]}
 ];
 const WU=['Pulse raiser, 3–5 min: skipping, light jog or rower','Dynamic mobility, 3–4 min: leg swings, walking lunge + twist, hip and arm circles, cat-cow, wrists. Rock in and out of squat and frog','Bands / shoulders, 3–4 min: pull-aparts, external rotation, scap pull-ups or scap hangs','Fingers, 2–3 min: open hand on big edges first, half crimp only at the end','Climbing ramp, 10–15 min: 3–4 problems ~4 grades below max → 2–3 at ~2 below → 1–2 near-limit moves'];
+// How-to steps per exercise. Photos: upload img/<id>.jpg (or .png) to the repo and they appear here automatically.
+const HOW={
+ maxhc:['Edge block on the floor, weight clipped underneath. Stand side-on, feet either side.','Half crimp on the 20 mm edge: index to ring finger bent ~90° at the middle joint, thumb off.','Straight arm, shoulder engaged. Lift the weight a few cm off the floor and hold 10 s.','Set it down with control. Never drop to failure; you should feel you had 2–3 s left.'],
+ maxoh:['Same set-up as the half crimp lift.','Open hand: fingers only slightly bent, wrist neutral, palm not curled over the edge.','Use the sloper side if your block has one. Lift and hold 10 s.'],
+ dyn:['Pick 3–5 single moves on the wall: deadpoints and small dynos to edges you can only just hold.','Generate with legs and hips, overshoot the target slightly and catch with bent arms.','3–5 tries per move, full rest. Include 1–2 paddle sequences.'],
+ board:['Start at the lowest angle and easiest benchmarks.','Count attempts (10–15 hard tries). Stop when crimping gets sloppy or a finger feels off.'],
+ proj:['Pick your project and split it into sections.','Full rest between goes. Film failed moves to see if it is reach (power) or hand coming off (contact strength).'],
+ cool1:['5–10 min of easy climbing or traversing on big holds. Breathing should settle.'],
+ tuckp:['Hands on the floor or parallettes, fingers out or forward.','Lean forward until shoulders are past the hands, round the upper back (protract) and lift the feet with knees tucked to chest.','Arms straight. Hold, then lower with control.'],
+ bench:['Eyes under the bar, shoulder blades squeezed back and down, feet planted.','Lower to mid-chest with elbows ~45–70° from the body.','Press up and slightly back. Use a spotter or safeties on heavy sets.'],
+ dips:['Support on rings, arms locked, rings turned out.','Lower until shoulders are just below elbows, keeping rings close to the body.','Press up and turn the rings out at the top.'],
+ iys:['Hold rings, lean back with straight arms like an inverted row, body rigid.','Raise arms overhead (I) or into a Y by pulling with the shoulder blades, not the arms.','Slow and controlled. Walk feet back to make it easier.'],
+ pike:['Hips high in an inverted V, hands shoulder-width, feet elevated to make it harder.','Lower head forward of the hands, elbows tracking back.','Press back up through the shoulders.'],
+ hollow:['On your back, press the lower back into the floor.','Arms overhead and legs straight, lift both a few cm off the floor.','Hold without the lower back lifting. Bend knees or bring arms in to make it easier.'],
+ ppp:['Push-up position with hands turned out or back, placed by the hips.','Lean forward so shoulders are well past the hands, protract hard.','Lower and press while keeping the forward lean.'],
+ lsit:['Hands on parallettes, arms locked, shoulders pushed down.','Lift the legs straight out in front, toes pointed.','Tuck the knees to make it easier.'],
+ lowfh:['Same block set-up, about 40% of your 10 s max.','Whole hand on the edge, light grip. 10 s on, 20 s off, 6 times per arm.','Should feel like a small strain in the forearm, never effortful.'],
+ low3:['Same load and timing as full hand.','Front three fingers only, open hand.'],
+ low2:['Lighter again. Pairs: front two, then middle two.','Open, then half crimp. 10 s each. Stop at any sharp feeling.'],
+ wrist:['Forearm on a bench or knee, wrist over the edge, dumbbell in hand.','Curl up (palm up), then reverse (palm down) for the extensors.','Slow lowering. One arm at a time.'],
+ bss:['Rear foot on a bench, front foot far enough forward that the knee stays over the toes.','Lower straight down until the back knee nearly touches the floor.','Drive up through the front heel. Pain-free range only.'],
+ nord:['Kneel with ankles anchored under something solid.','Keep hips straight and lower forward as slowly as you can.','Catch yourself with your hands, push back up, repeat.'],
+ gob:['Heels on a plate or wedge, weight held at the chest.','Sit straight down between the knees, torso upright.','Stand up driving through mid-foot.'],
+ lowb:['As in your v6 plan (e.g. back extensions or Romanian deadlifts).'],
+ proj2:['A short project block, 20 min max. Today is a volume day.'],
+ vol:['Lots of problems well below your max.','Lock-and-touch drill: on a steep easy problem, lock off, touch the next hold, return, then move.'],
+ wpwu:['Belt or vest. A few fast reps at +10 kg, then +20 kg.'],
+ wpu:['Dead hang, shoulders engaged first.','Pull as fast as possible to chin over the bar, then lower slowly.','End the set when rep speed clearly drops.'],
+ lo90:['Pull up with both arms, let go with one hand and hold the bar with the other arm at 90° at the elbow.','Free hand on a band or towel for minimal help.','Hold, then lower with control. Weaker arm first.'],
+ lo120:['Same as the 90° lock-off but with the elbow more open (about 120°), lower in the pull.'],
+ oasp:['Hang from one arm, elbow straight.','Pull the shoulder down and back without bending the arm, hold 2 s, lower slowly.','Other hand on a band or towel if needed.'],
+ oaah:['Hang from one arm with the shoulder engaged (not hanging passively in the socket).','Keep the body from rotating. Hold 8–10 s.'],
+ oapart:['One-arm hang with light assistance from the other hand on a towel.','Pull from straight arm to about 30–45° of elbow bend, slowly, then lower.','Stop on any front-of-shoulder or inner-elbow pain.'],
+ arc:['20 min continuous easy traversing on big holds.','Light pump at most. Should be able to chat.'],
+ stretch:['30–60 s holds: hip flexors, frog, hamstrings, lats, chest, forearms.'],
+ lowfri:['Same as Wednesday low-load, only if fingers feel completely fine.'],
+ vol2:['High mileage on new problems, slabs and varied styles.','Try comp-style flash circuits: several new problems, one or two attempts each.'],
+ rows:['Ring rows: lean back under the rings, body rigid, pull chest to hands. Or seated cable row.','Squeeze shoulder blades together at the top.'],
+ tfl:['Hang from the bar, pull the shoulder blades down and back.','Lift the body horizontal with knees tucked, arms straight.','Posterior pelvic tilt. Hold, then lower with control.'],
+ face:['Rope at face height. Pull towards the forehead with elbows high and wide.','Rotate hands back at the end.'],
+ scap:['Dead hang, arms straight.','Pull the shoulders down and back to lift the body a few cm without bending the elbows.'],
+ arc2:['20 min continuous easy traversing on big holds.']
+};
+let openHow=new Set();
 const WEEK={1:{pct:.85,n:4,l:'Week 1 · max lifts at 85%, 4 per arm'},2:{pct:.85,n:6,l:'Week 2 · max lifts at 85%, 6 per arm'},3:{pct:.9,n:6,l:'Week 3 · max lifts at 90%, 6 per arm. Hardest week'},4:{pct:0,n:0,l:'Week 4 · deload: no max lifts, half the strength sets, climb at flash level. Retest fingers on Saturday or next Monday'}};
 const GRADES=['V0','V1','V2','V3','V4','V5','V6','V7','V8','V9'];
 const OUT=[['flash','Flash','#1e9e5a'],['send','Send','#2e86c1'],['att','Attempt','#7f8c8d']];
@@ -342,6 +396,10 @@ function render(){
   if(!d.ex.length)h+=`<div class="card note">Nothing planned. Recovery is part of the plan.</div>`;
   $('day').innerHTML=h;
 }
+function howInner(id){
+  const im=n=>`<img alt="" loading="lazy" src="img/${n}.jpg" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='img/${n}.png'}else{this.remove()}">`;
+  return `${im(id)}${im(id+'-2')}<ol>${HOW[id].map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+}
 function exCard(e,off){
   const n=off?0:setsFor(e);
   const tl=e.t&&!off&&n?(()=>{const L=target(e,'L'),R=target(e,'R');return L||R?`<span class="tgt">L ${L??'?'} kg · R ${R??'?'} kg</span>`:''})():'';
@@ -350,9 +408,11 @@ function exCard(e,off){
   const rest=e.r&&e.k==='x'?`<button type="button" class="act ghost grow" data-rest="${e.r}">Rest ${e.r} s</button>`:'';
   const status=off?'Off today (readiness)':(e.sets==='max'||e.t==='max')&&weekNo()===4?'Skipped: deload week':e.d;
   const last=e.k!=='x'?lastLine(e):'';
-  return `<article class="card ex${e.nw?' new':''}"><h3>${esc(e.n)}</h3>
+  const hasHow=!!HOW[e.id],isOpen=openHow.has(e.id);
+  return `<article class="card ex${e.nw?' new':''}${isOpen?' open':''}"><div class="exh"><h3>${esc(e.n)}</h3>${hasHow?`<button type="button" class="howbtn" data-howbtn="${e.id}" aria-expanded="${isOpen}" aria-label="${isOpen?'Hide':'Show'} how-to for ${esc(e.n)}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="M4 17l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>`:''}</div>
    <div class="meta"><span>${esc(status)}</span>${tl}${e.r?`<span>Rest ${e.r>=60?Math.floor(e.r/60)+':'+String(e.r%60).padStart(2,'0'):e.r+' s'}</span>`:''}<span>RPE ${esc(e.p)}</span></div>
    <p class="cue">${esc(e.c)}${weekNo()===4&&e.sets>1&&e.t!=='max'?' Deload: half the sets.':''}</p>
+   ${hasHow?`<div class="howbox"${isOpen?'':' hidden'} id="how-${e.id}">${isOpen?howInner(e.id):''}</div>`:''}
    ${last?`<p class="last">${esc(last)}</p>`:''}
    ${dots||hang||rest?`<div class="row">${dots}${hang}${rest}</div>`:''}</article>`;
 }
@@ -372,6 +432,10 @@ function climbCard(){
 /* ---------- events: train ---------- */
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;render();scrollTo({top:0})});
 $('day').addEventListener('click',e=>{
+  const hb=e.target.closest('[data-howbtn]');
+  if(hb){const id=hb.dataset.howbtn,card=hb.closest('.ex'),box=card.querySelector('.howbox'),open=!openHow.has(id);
+    if(open){openHow.add(id);if(!box.innerHTML)box.innerHTML=howInner(id);box.hidden=false}else{openHow.delete(id);box.hidden=true}
+    card.classList.toggle('open',open);hb.setAttribute('aria-expanded',open);hb.setAttribute('aria-label',(open?'Hide':'Show')+' how-to');return}
   const s=e.target.closest('.set');if(s)return openSheet(s.dataset.ex,+s.dataset.si);
   const hg=e.target.closest('[data-hang]');if(hg){const ex=findEx(hg.dataset.hang);return startHang(ex.h[0],ex.h[1],ex.h[2])}
   const rs=e.target.closest('[data-rest]');if(rs)return startTimer(+rs.dataset.rest,'Rest');
