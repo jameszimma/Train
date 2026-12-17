@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KB test">
+<title>Keyboard test</title>
+<style>body{font:18px -apple-system,sans-serif;padding:40px 20px}input{font-size:18px;width:100%;padding:12px;margin:10px 0}</style>
+</head>
+<body>
+<h1>Keyboard test</h1>
+<p>Tap the box. Does the keyboard appear?</p>
+<input placeholder="Type here">
+<input inputmode="decimal" placeholder="Number here">
+<p id="m">Mode: </p>
+<script>document.getElementById('m').textContent+=navigator.standalone?'home screen (full screen)':'Safari tab'</script>
+</body>
+</html>
