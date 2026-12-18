@@ -158,10 +158,9 @@ small.help{color:var(--mute);font-size:13px;font-weight:400}
     <div class="form" style="margin-top:12px">
       <label>Block start (a Monday)<input id="sStart" type="date"></label>
       <label>Bodyweight (kg)<input id="sBw" inputmode="decimal"></label>
-      <label>Finger max left (kg)<input id="sFl" inputmode="decimal" placeholder="10 s, 20 mm half crimp"></label>
-      <label>Finger max right (kg)<input id="sFr" inputmode="decimal" placeholder="10 s, 20 mm half crimp"></label>
-      <label class="w">Load rounding (kg)<input id="sRound" inputmode="decimal" placeholder="0.5"></label>
-      <p class="w help" style="margin:0"><small class="help">Finger max = the total weight you can lift for 10 s on the 20 mm edge, one arm, after a full warm-up. Retest at the end of each deload week. Saving a "Finger test" below also updates these.</small></p>
+      <label>Max hang (kg added)<input id="sHang" inputmode="decimal" placeholder="e.g. 15.5"></label>
+      <label>Load rounding (kg)<input id="sRound" inputmode="decimal" placeholder="0.5"></label>
+      <p class="w help" style="margin:0"><small class="help">Max hang = the most weight you can add for a 7 s hang, two arms, 20 mm edge, half crimp, after a full warm-up (Lattice protocol). Use a minus number if you need assistance. Retest at the end of each deload week.</small></p>
       <label class="w">Google Apps Script URL<input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
       <label class="w">Sync token<input id="sTok" autocomplete="off" placeholder="the TOKEN you set in Apps Script"></label>
     </div>
@@ -172,10 +171,9 @@ small.help{color:var(--mute);font-size:13px;font-weight:400}
   </div>
   <div class="card">
     <h3>Finger test</h3>
-    <p class="cue">Log a 10 s one-arm max on the 20 mm edge. Updates your loads.</p>
+    <p class="cue">Max 7 s hang, two arms, 20 mm half crimp. Updates all your finger loads.</p>
     <div class="form" style="margin-top:10px">
-      <label>Left (kg)<input id="tL" inputmode="decimal"></label>
-      <label>Right (kg)<input id="tR" inputmode="decimal"></label>
+      <label class="w">Kg added (bodyweight = 0)<input id="tHang" inputmode="decimal"></label>
     </div>
     <div class="btns"><button class="act" id="tSave" type="button">Save test</button></div>
   </div>
@@ -216,8 +214,8 @@ small.help{color:var(--mute);font-size:13px;font-weight:400}
 // k: kr = kg x reps, ks = kg x seconds, s = seconds, x = not logged. u = per arm. h = hang timer [on, off, reps]. t = target type.
 const PLAN=[
  {k:'mon',n:'Monday',c:'#c0392b',t:'Max fingers + power',s:'Max lifts at the end of the warm-up, then dynamic moves and projecting.',wu:'full',climb:1,ex:[
-  {id:'maxhc',n:'Max lifts: half crimp, 20 mm',d:'10 s per arm',k:'ks',u:1,sets:'max',r:120,p:'8–9',c:'Weaker arm first. Never to failure.',t:'max',h:[10,0,1],nw:1},
-  {id:'maxoh',n:'Max lifts: open hand / sloper',d:'10 s per arm',k:'ks',u:1,sets:3,r:120,p:'8',c:'Wrist neutral. Same load or slightly less.',t:'max',h:[10,0,1],nw:1},
+  {id:'maxhc',n:'Max hangs: half crimp, 20 mm',d:'10 s, two arms',k:'ks',sets:'max',r:120,p:'8–9',c:'Stop with 2–3 s in the tank. Never to failure.',t:'max',h:[10,0,1],nw:1},
+  {id:'maxoh',n:'Max hangs: open hand / sloper',d:'10 s, two arms',k:'ks',sets:3,r:120,p:'8',c:'Wrist neutral. Same load or slightly less.',t:'max',h:[10,0,1],nw:1},
   {id:'dyn',n:'Dynamic / contact block',d:'3–5 moves × 3–5 tries',k:'x',r:150,p:'9',c:'Deadpoints and dynos to small holds, plus 1–2 paddle sequences. Overshoot the hold, catch with bent arms.'},
   {id:'board',n:'Board (optional)',d:'10–15 attempts, ≤30 min',k:'x',r:150,p:'8–9',c:'Lowest-load angle first. Only if the lifts felt good.'},
   {id:'proj',n:'Projecting',d:'Fresh attempts only',k:'x',r:180,p:'9–10',c:'Film failed moves: short of the hold = power; hand comes off = contact strength.'},
@@ -234,9 +232,9 @@ const PLAN=[
   {id:'triext',g:'D',n:'Overhead triceps extension',d:'3 × 10–12',k:'kr',sets:3,r:0,p:'8',c:'Dumbbell or cable. Elbows forward, full stretch at the bottom.',nw:1},
   {id:'latr',g:'D',n:'Lateral raises',d:'3 × 12–20',k:'kr',sets:3,r:90,p:'8–9',c:'Raise to shoulder height, lead with the elbows. Light and strict.',nw:1}]},
  {k:'wed',n:'Wednesday',c:'#8e44ad',t:'Light fingers + legs',s:'Morning at home: low-load fingers and wrists. Later: hip warm-up, then knee-safe leg supersets and lower back.',ex:[
-  {id:'lowfh',n:'Low-load: full hand',d:'6 × 10 s on / 20 s off, per arm',k:'ks',u:1,sets:1,r:0,p:'3–4',c:'About 40% of your max. Only a small strain in the forearm.',t:'low',h:[10,20,6]},
-  {id:'low3',n:'Low-load: front 3 open',d:'6 × 10 s on / 20 s off, per arm',k:'ks',u:1,sets:1,r:0,p:'3–4',c:'Same load cue.',t:'low',h:[10,20,6]},
-  {id:'low2',n:'Low-load: 2-finger pairs',d:'2 × 10 s each pair, per arm',k:'ks',u:1,sets:1,r:0,p:'3',c:'Front 2 and middle 2, open then half crimp. Lighter. Stop at any sharp feeling.',t:'low2',h:[10,20,8]},
+  {id:'lowfh',n:'Low-load: full hand',d:'6 × 10 s on / 20 s off',k:'ks',sets:1,r:0,p:'3–4',c:'Feet on the floor or a chair to take weight off. Only a small strain in the forearm.',t:'low',h:[10,20,6]},
+  {id:'low3',n:'Low-load: front 3 open',d:'6 × 10 s on / 20 s off',k:'ks',sets:1,r:0,p:'3–4',c:'Same load cue.',t:'low',h:[10,20,6]},
+  {id:'low2',n:'Low-load: 2-finger pairs',d:'2 × 10 s each pair',k:'ks',sets:1,r:0,p:'3',c:'Front 2 and middle 2, open then half crimp. Lighter. Stop at any sharp feeling.',t:'low2',h:[10,20,8]},
   {id:'wrist',n:'Wrist curls, both directions',d:'3 × 10–12 each arm',k:'kr',u:1,sets:3,r:60,p:'7–8',c:'One arm at a time. Slow lowering.'},
   {id:'hipab',n:'Hip abduction',d:'3 × 15–20 per side',k:'kr',u:1,sets:3,r:30,p:'7',c:'Side-lying leg raises or banded side walks. Knee warm-up before the split squats.',nw:1},
   {id:'bss',g:'A',n:'Bulgarian split squats',d:'Per v6',k:'kr',sets:3,r:0,p:'7–8',c:'Knee over toes, pain-free range only.'},
@@ -257,7 +255,7 @@ const PLAN=[
   {id:'arc',n:'ARC cool-down',d:'20 min continuous',k:'x',p:'3',c:'Easy traversing, no pump. After the pulling.'}]},
  {k:'fri',n:'Friday',c:'#27ae60',t:'Rest + mobility',s:'Long static stretching. Optional light finger session.',ex:[
   {id:'stretch',n:'Static stretching',d:'30–60 s holds',k:'x',p:'—',c:'Hips, hamstrings, lats, chest, forearms.'},
-  {id:'lowfri',n:'Optional: low-load fingers',d:'6 × 10 s on / 20 s off, per arm',k:'ks',u:1,sets:1,r:0,p:'3',c:'Only if fingers feel completely fine.',t:'low',h:[10,20,6]}]},
+  {id:'lowfri',n:'Optional: low-load fingers',d:'6 × 10 s on / 20 s off',k:'ks',sets:1,r:0,p:'3',c:'Only if fingers feel completely fine.',t:'low',h:[10,20,6]}]},
  {k:'sat',n:'Saturday',c:'#16a085',t:'Volume + back',s:'High mileage, then front lever skill and two supersets. No heavy vertical pulls.',wu:'short',climb:1,ex:[
   {id:'vol2',n:'Volume / skills',d:'High mileage',k:'x',p:'6–7',c:'New problems, slabs, variety. Good day for comp-style flash circuits.'},
   {id:'tfl',n:'Tuck front lever hold',d:'4 × 8–12 s',k:'s',sets:4,r:120,p:'8',c:'Skill first in the block. Straight arms, scapula down, posterior pelvic tilt.'},
@@ -278,8 +276,8 @@ const HOW={
  cop:['Side plank on your forearm with the top foot on a bench, bottom leg under it.','Lift the hips so the body is a straight line; the inner thigh of the top leg holds you up.','Easier: put the top knee on the bench instead of the foot.'],
  sidepl:['Forearm under the shoulder, feet stacked, body in a straight line.','Lift the hips and hold. Do both sides.','Progression: hang from a bar with legs raised and swing them side to side (windscreen wipers).'],
  shrug:['Dumbbells or a barbell at your sides, arms straight.','Shrug the shoulders straight up towards the ears, hold 1 s.','Lower slowly. No rolling the shoulders.'],
- maxhc:['Edge block on the floor, weight clipped underneath. Stand side-on, feet either side.','Half crimp on the 20 mm edge: index to ring finger bent ~90° at the middle joint, thumb off.','Straight arm, shoulder engaged. Lift the weight a few cm off the floor and hold 10 s.','Set it down with control. Never drop to failure; you should feel you had 2–3 s left.'],
- maxoh:['Same set-up as the half crimp lift.','Open hand: fingers only slightly bent, wrist neutral, palm not curled over the edge.','Use the sloper side if your block has one. Lift and hold 10 s.'],
+ maxhc:['20 mm edge on the hangboard, weight on a harness or belt (or a pulley to take weight off).','Half crimp: index to ring finger bent ~90° at the middle joint, thumb off.','Arms straight, shoulders engaged. Hang 10 s.','Stop with 2–3 s left. Never to failure.'],
+ maxoh:['Same set-up as the half crimp hangs.','Open hand: fingers only slightly bent, wrist neutral.','Use a sloper if your board has one. Hang 10 s.'],
  dyn:['Pick 3–5 single moves on the wall: deadpoints and small dynos to edges you can only just hold.','Generate with legs and hips, overshoot the target slightly and catch with bent arms.','3–5 tries per move, full rest. Include 1–2 paddle sequences.'],
  board:['Start at the lowest angle and easiest benchmarks.','Count attempts (10–15 hard tries). Stop when crimping gets sloppy or a finger feels off.'],
  proj:['Pick your project and split it into sections.','Full rest between goes. Film failed moves to see if it is reach (power) or hand coming off (contact strength).'],
@@ -292,9 +290,9 @@ const HOW={
  hollow:['On your back, press the lower back into the floor.','Arms overhead and legs straight, lift both a few cm off the floor.','Hold without the lower back lifting. Bend knees or bring arms in to make it easier.'],
  ppp:['Push-up position with hands turned out or back, placed by the hips.','Lean forward so shoulders are well past the hands, protract hard.','Lower and press while keeping the forward lean.'],
  lsit:['Hands on parallettes, arms locked, shoulders pushed down.','Lift the legs straight out in front, toes pointed.','Tuck the knees to make it easier.'],
- lowfh:['Same block set-up, about 40% of your 10 s max.','Whole hand on the edge, light grip. 10 s on, 20 s off, 6 times per arm.','Should feel like a small strain in the forearm, never effortful.'],
- low3:['Same load and timing as full hand.','Front three fingers only, open hand.'],
- low2:['Lighter again. Pairs: front two, then middle two.','Open, then half crimp. 10 s each. Stop at any sharp feeling.'],
+ lowfh:['20 mm edge, feet on the floor or a chair so the fingers take only a light load.','Whole hand on the edge. 10 s on, 20 s off, 6 times.','Should feel like a small strain in the forearm, never effortful.'],
+ low3:['Same set-up and timing as full hand.','Front three fingers only, open hand.'],
+ low2:['Lighter again: more weight through the feet.','Pairs: front two, then middle two, open then half crimp. 10 s each.','Stop at any sharp feeling.'],
  wrist:['Forearm on a bench or knee, wrist over the edge, dumbbell in hand.','Curl up (palm up), then reverse (palm down) for the extensors.','Slow lowering. One arm at a time.'],
  bss:['Rear foot on a bench, front foot far enough forward that the knee stays over the toes.','Lower straight down until the back knee nearly touches the floor.','Drive up through the front heel. Pain-free range only.'],
  nord:['Kneel with ankles anchored under something solid.','Keep hips straight and lower forward as slowly as you can.','Catch yourself with your hands, push back up, repeat.'],
@@ -334,7 +332,7 @@ const today=()=>ymd(new Date());
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
 
-let cfg=Object.assign({start:'',bw:64,fl:null,fr:null,round:0.5,url:'',tok:''},ls.get('cfg',{}));
+let cfg=Object.assign({start:'',bw:64,hang:null,round:0.5,url:'',tok:''},ls.get('cfg',{}));
 let rows=ls.get('rows',[]);         // all entries
 let outbox=ls.get('outbox',[]);     // [{op:'add',row}|{op:'del',id}]
 const saveAll=()=>{ls.set('rows',rows);ls.set('outbox',outbox)};
@@ -350,12 +348,19 @@ function weekNo(){
   return Math.floor(days/7)%4+1;
 }
 const roundTo=v=>{const s=num(cfg.round)||0.5;return Math.round(v/s)*s};
-function target(e,side){
-  const w=weekNo(),m=side==='L'?num(cfg.fl):num(cfg.fr);
-  if(e.t==='max')return m?roundTo(m*(WEEK[w].pct||.85)):null;
-  if(e.t==='low')return m?roundTo(m*.4):null;
-  if(e.t==='low2')return m?roundTo(m*.25):null;
+function target(e){
+  const w=weekNo(),bw=num(cfg.bw)||64,h=num(cfg.hang);
+  if(h==null)return null;
+  const tot=bw+h;
+  if(e.t==='max')return roundTo(tot*(WEEK[w].pct||.85)-bw);
   return null;
+}
+function targetText(e){
+  const bw=num(cfg.bw)||64,h=num(cfg.hang);if(h==null)return '';
+  const tot=bw+h;
+  if(e.t==='max'){const a=target(e);return (a>=0?'+':'−')+Math.abs(a)+' kg'}
+  if(e.t==='low'||e.t==='low2'){const f=Math.round(tot*(e.t==='low'?.4:.25));return '≈'+f+' kg on fingers'}
+  return '';
 }
 
 /* ---------- readiness ---------- */
@@ -406,7 +411,7 @@ function render(){
     h+=`<details class="card ready" ${r.id?'':'open'}><summary>Readiness${r.id?` · fingers ${r.f??'–'}, soreness ${r.so??'–'}, sleep ${r.sl??'–'}`:' · 10 s check'}</summary>${q('f','Finger stiffness','none','very stiff')}${q('so','Pulling soreness','none','very sore')}${q('sl','Sleep','great','awful')}</details>`;
   }
   const flag=isToday&&flagged();
-  if(d.k==='mon')h+=`<div class="card note">${esc(WEEK[w].l)}${cfg.fl&&cfg.fr?'':'<br><b>Set your finger max in Settings to get your loads.</b>'}</div>`;
+  if(d.k==='mon')h+=`<div class="card note">${esc(WEEK[w].l)}${cfg.hang!=null&&cfg.hang!==''?'':'<br><b>Enter your max hang in Settings to get your loads.</b>'}</div>`;
   if(flag&&d.climb)h+=`<div class="card warn"><b>Readiness flagged.</b> ${d.k==='mon'?'Max lifts are off today: make it a volume day on good holds.':'Keep it easy today: no limit crimping, cut the pulling block to half.'}</div>`;
   if(d.wu)h+=`<details class="card" ${d.wu==='full'?'open':''}><summary>Warm-up · ${d.wu==='full'?'full ramp today':'shorter ramp is fine'}</summary><ol>${WU.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`;
   for(let i=0;i<d.ex.length;){const e=d.ex[i],off=flag&&d.k==='mon'&&e.t==='max';
@@ -435,7 +440,7 @@ function groupCard(list,off){
 }
 function exCard(e,off,tag){
   const n=off?0:setsFor(e);
-  const tl=e.t&&!off&&n?(()=>{const L=target(e,'L'),R=target(e,'R');return L||R?`<span class="tgt">L ${L??'?'} kg · R ${R??'?'} kg</span>`:''})():'';
+  const tt=e.t&&!off&&n?targetText(e):'',tl=tt?`<span class="tgt">${esc(tt)}</span>`:'';
   const dots=tag?'':Array.from({length:n},(_,si)=>setBtn(e,si,si+1)).join('');
   const hang=e.h&&n?`<button type="button" class="act ghost grow" data-hang="${e.id}">${e.h[2]>1?'Interval timer':'Hang timer'}</button>`:'';
   const rest=e.r&&e.k==='x'?`<button type="button" class="act ghost grow" data-rest="${e.r}">Rest ${e.r} s</button>`:'';
@@ -496,7 +501,7 @@ function openSheet(exId,si){
   let f='';
   for(const sd of sides){
     const prev=l.find(r=>(r.side||null)===sd)||lastFor(exId,si,sd);
-    const tgt=e.t?target(e,sd):null;
+    const tgt=e.t?target(e):null;
     const w=prev&&prev.date===today()?prev.w:(tgt??prev?.w??(e.t==='pull'?30:''));
     if(e.k==='kr'){f+=fld(sd,'w','kg',w)+fld(sd,'r','reps',prev?.r??'')}
     else if(e.k==='ks'){f+=fld(sd,'w','kg',w)+fld(sd,'s','seconds',prev?.s??(e.h?e.h[0]:10))}
@@ -582,12 +587,11 @@ function line(series,{h=170,unit=''}={}){
 }
 const byDateBest=(list,val)=>{const m={};list.forEach(r=>{const v=val(r);if(v==null)return;if(m[r.date]==null||v>m[r.date])m[r.date]=v});return Object.entries(m).map(([d,y])=>({x:parseD(d).getTime(),y}))};
 function renderProg(){
-  const fing=sd=>byDateBest(rows.filter(r=>(r.type==='set'&&(r.ex==='maxhc')&&r.side===sd)||(r.type==='test'&&r.side===sd)),r=>r.type==='test'?r.w:r.w);
-  const tests=sd=>rows.filter(r=>r.type==='test'&&r.side===sd).sort((a,b)=>b.ts-a.ts)[0];
-  const tl=tests('L'),tr=tests('R');
-  const L=num(cfg.fl),R=num(cfg.fr);
-  const gap=L&&R?Math.abs(L-R)/Math.max(L,R)*100:null;
-  const weak=L&&R?(L<R?'left':'right'):'';
+  const bw=num(cfg.bw)||64;
+  const hangTests=byDateBest(rows.filter(r=>r.type==='test'&&!r.side),r=>num(r.w));
+  const working=byDateBest(rows.filter(r=>r.type==='set'&&r.ex==='maxhc'&&!r.side),r=>num(r.w));
+  const H=num(cfg.hang),pct=H!=null?Math.round((bw+H)/bw*100):null;
+  const firstT=rows.filter(r=>r.type==='test'&&!r.side).sort((a,b)=>a.ts-b.ts)[0];
   const pull=byDateBest(rows.filter(r=>r.type==='set'&&r.ex==='wpu'),r=>e1rm({id:'wpu'},r));
   const bench=byDateBest(rows.filter(r=>r.type==='set'&&r.ex==='bench'),r=>e1rm({id:'bench'},r));
   const tfl=byDateBest(rows.filter(r=>r.type==='set'&&r.ex==='tfl'),r=>r.s);
@@ -603,14 +607,14 @@ function renderProg(){
   const lastPull=pull.length?Math.round(pull.sort((a,b)=>a.x-b.x)[pull.length-1].y*10)/10:null;
   $('prog').innerHTML=`
    <h2 style="font-size:30px;margin:16px 2px 4px">Progress</h2>
-   <p class="cue" style="margin:0 2px 8px">Finger strength drives your next grades. Watch the left/right gap and the trend, not single days.</p>
+   <p class="cue" style="margin:0 2px 8px">Finger strength drives your next grades. Watch the trend across tests, not single days.</p>
    <div class="stat">
-     <div><small>Finger max L / R</small><b>${L??'–'} / ${R??'–'}</b><small>kg, 10 s on 20 mm</small></div>
-     <div><small>Left/right gap</small><b>${gap!=null?gap.toFixed(1)+'%':'–'}</b><small>${gap!=null?(gap>10?'Big gap: '+weak+' arm first, every set':'Within 10%: good'):'Log a finger test'}</small></div>
+     <div><small>Max hang, 7 s 20 mm</small><b>${H!=null?(H>=0?'+':'−')+Math.abs(H)+' kg':'–'}</b><small>two arms, half crimp</small></div>
+     <div><small>Of bodyweight</small><b>${pct!=null?pct+'%':'–'}</b><small>${firstT&&H!=null&&num(firstT.w)!==H?'first test '+(num(firstT.w)>=0?'+':'')+firstT.w+' kg':'total load ÷ bodyweight'}</small></div>
      <div><small>Pull-up est. 1RM</small><b>${lastPull!=null?'+'+lastPull+' kg':'–'}</b><small>added weight</small></div>
      <div><small>Hardest send, 4 weeks</small><b>${esc(hardest)}</b><small>${sessions} sessions${flashRate!=null?' · '+flashRate+'% flashed':''}</small></div>
    </div>
-   <div class="card"><h3>Finger strength per arm</h3>${line([{n:'L',c:'#2e86c1',pts:fing('L')},{n:'R',c:'#c0392b',pts:fing('R')}],{unit:' kg'})}<p class="cue">Best 20 mm half-crimp load per day, plus finger tests.</p></div>
+   <div class="card"><h3>Finger strength (kg added)</h3>${line([{n:'Test',c:'#c0392b',pts:hangTests},{n:'Work',c:'#2e86c1',pts:working}],{unit:' kg'})}<p class="cue">Red: 7 s max tests. Blue: best Monday working load per day.</p></div>
    <div class="card"><h3>Grade pyramid, last 4 weeks</h3><div class="pyr">${[...GRADES].reverse().map(g=>{const f=cl.filter(r=>r.g===g&&r.res==='flash').length,s=cl.filter(r=>r.g===g&&r.res==='send').length,a=cl.filter(r=>r.g===g&&r.res==='att').length;if(!f&&!s&&!a)return '';return `<div><b>${g}</b><span class="bar"><i style="width:${f/maxN*100}%;background:#1e9e5a"></i><i style="width:${s/maxN*100}%;background:#2e86c1"></i><i style="width:${a/maxN*100}%;background:#7f8c8d"></i></span><span>${f+s}/${f+s+a}</span></div>`}).join('')||'<p class="cue">Log climbs in a session to build this.</p>'}</div>
      <div class="legend"><span style="--k:#1e9e5a">Flash</span><span style="--k:#2e86c1">Send</span><span style="--k:#7f8c8d">Attempt</span></div></div>
    <div class="card"><h3>Weighted pull-up, est. 1RM</h3>${line([{n:'',c:'#d35400',pts:pull}],{unit:' kg'})}<p class="cue">Added kg, Epley estimate using bodyweight ${esc(cfg.bw)} kg.</p></div>
@@ -620,14 +624,15 @@ function renderProg(){
 }
 
 /* ---------- settings ---------- */
-function fillSettings(){$('sStart').value=cfg.start||'';$('sBw').value=cfg.bw??'';$('sFl').value=cfg.fl??'';$('sFr').value=cfg.fr??'';$('sRound').value=cfg.round??0.5;$('sUrl').value=cfg.url||'';$('sTok').value=cfg.tok||'';statLine()}
+function fillSettings(){$('sStart').value=cfg.start||'';$('sBw').value=cfg.bw??'';$('sHang').value=cfg.hang??'';$('sRound').value=cfg.round??0.5;$('sUrl').value=cfg.url||'';$('sTok').value=cfg.tok||'';statLine()}
 function statLine(){$('dStat').textContent=`${rows.length} entries on this phone · ${outbox.length} waiting to sync${cfg.url?'':' · sync not set up'}${cfg.lastSync?' · last sync '+new Date(cfg.lastSync).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}`}
 $('sSave').addEventListener('click',()=>{
-  cfg.start=$('sStart').value;cfg.bw=num($('sBw').value)??64;cfg.fl=num($('sFl').value);cfg.fr=num($('sFr').value);cfg.round=num($('sRound').value)||0.5;cfg.url=$('sUrl').value.trim();cfg.tok=$('sTok').value.trim();
+  const nh=num($('sHang').value);if(nh!=null&&nh!==num(cfg.hang)){cfg.hang=nh;addRow({type:'test',w:nh,bw:num($('sBw').value)??64})}
+  cfg.start=$('sStart').value;cfg.bw=num($('sBw').value)??64;cfg.round=num($('sRound').value)||0.5;cfg.url=$('sUrl').value.trim();cfg.tok=$('sTok').value.trim();
   if(cfg.start&&parseD(cfg.start).getDay()!==1)toast('Tip: pick a Monday as the block start');else toast('Saved');
-  cfg.ts=Date.now();ls.set('cfg',cfg);const cr={type:'cfg'};['start','bw','fl','fr'].forEach(k=>{if(cfg[k]!=null&&cfg[k]!=='')cr[k]=cfg[k]});if(Object.keys(cr).length>1)addRow(cr);render();statLine();
+  cfg.ts=Date.now();ls.set('cfg',cfg);const cr={type:'cfg'};['start','bw'].forEach(k=>{if(cfg[k]!=null&&cfg[k]!=='')cr[k]=cfg[k]});if(Object.keys(cr).length>1)addRow(cr);render();statLine();
 });
-$('tSave').addEventListener('click',()=>{const l=num($('tL').value),r=num($('tR').value);if(l==null&&r==null)return toast('Enter at least one arm');if(l!=null){addRow({type:'test',side:'L',w:l});cfg.fl=l}if(r!=null){addRow({type:'test',side:'R',w:r});cfg.fr=r}ls.set('cfg',cfg);fillSettings();$('tL').value='';$('tR').value='';toast('Finger test saved. Loads updated.');render()});
+$('tSave').addEventListener('click',()=>{const h=num($('tHang').value);if(h==null)return toast('Enter the kg added (0 = bodyweight)');addRow({type:'test',w:h,bw:num(cfg.bw)||64});cfg.hang=h;ls.set('cfg',cfg);fillSettings();$('tHang').value='';toast('Finger test saved. Loads updated.');render()});
 $('sTest').addEventListener('click',async()=>{cfg.url=$('sUrl').value.trim();cfg.tok=$('sTok').value.trim();ls.set('cfg',cfg);if(!cfg.url)return toast('Paste the Apps Script URL first');try{const j=await api('GET');toast(j.ok?'Connected: '+j.count+' rows in the sheet':'Error: '+(j.error||'unknown'))}catch(e){toast('Could not reach the script')}});
 $('dPush').addEventListener('click',()=>sync(true));
 $('dPull').addEventListener('click',pull);
@@ -661,8 +666,8 @@ async function pull(){
     const have=new Set(rows.map(r=>r.id)),pend=new Set(outbox.filter(o=>o.op==='del').map(o=>o.id));
     let n=0;j.rows.forEach(r=>{if(!have.has(r.id)&&!pend.has(r.id)){rows.push(r);n++}});
     const cs=rows.filter(r=>r.type==='cfg').sort((a,b)=>b.ts-a.ts);
-    ['start','bw','fl','fr'].forEach(k=>{const c=cs.find(r=>r[k]!=null&&r[k]!=='');if(c&&!(cfg[k]!=null&&cfg[k]!==''&&c.ts<(cfg.ts||0)))cfg[k]=c[k];
-      if(k==='fl'||k==='fr'){const t=rows.filter(r=>r.type==='test'&&r.side===(k==='fl'?'L':'R')).sort((a,b)=>b.ts-a.ts)[0];if(t&&(!c||t.ts>c.ts))cfg[k]=t.w}});
+    ['start','bw'].forEach(k=>{const c=cs.find(r=>r[k]!=null&&r[k]!=='');if(c&&!(cfg[k]!=null&&cfg[k]!==''&&c.ts<(cfg.ts||0)))cfg[k]=c[k]});
+    const lt=rows.filter(r=>r.type==='test'&&!r.side).sort((a,b)=>b.ts-a.ts)[0];if(lt)cfg.hang=num(lt.w);
     ls.set('cfg',cfg);
     saveAll();fillSettings();render();toast(n?'Pulled '+n+' entries':'Already up to date')}
   catch(e){toast('Pull failed: '+e.message)}

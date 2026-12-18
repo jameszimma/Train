@@ -1,5 +1,5 @@
 // Keeps the app opening with no signal. Network first, cached copy as fallback.
-const CACHE = 'train-v3';
+const CACHE = 'train-v4';
 const FILES = ['./', './index.html', './icon.png', './manifest.json'];
 
 self.addEventListener('install', e => {
